@@ -356,6 +356,39 @@ $Button4.Add_Click( {
         if (!(Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR")) { New-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" -Force | Out-Null }
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" -Name AppCaptureEnabled -Value 0 -Type DWord
 
+        Write-Host "Desativando o GameBar Presence Writer (Game Bar rodando escondido)" -ForegroundColor Cyan
+        try {
+            Add-Type -TypeDefinition @'
+        using System;
+        using System.Runtime.InteropServices;
+        public static class TokenPriv {
+            [StructLayout(LayoutKind.Sequential, Pack = 1)]
+            struct TP { public int Count; public long Luid; public int Attr; }
+            [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+            [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr h, int acc, out IntPtr tok);
+            [DllImport("advapi32.dll", SetLastError = true)] static extern bool LookupPrivilegeValue(string sys, string name, out long luid);
+            [DllImport("advapi32.dll", SetLastError = true)] static extern bool AdjustTokenPrivileges(IntPtr tok, bool dis, ref TP ns, int len, IntPtr prev, IntPtr rl);
+            public static bool Enable(string name) {
+                IntPtr tok;
+                if (!OpenProcessToken(GetCurrentProcess(), 0x28, out tok)) return false;
+                TP tp; tp.Count = 1; tp.Attr = 2;
+                if (!LookupPrivilegeValue(null, name, out tp.Luid)) return false;
+                return AdjustTokenPrivileges(tok, false, ref tp, 0, IntPtr.Zero, IntPtr.Zero) && Marshal.GetLastWin32Error() == 0;
+            }
+        }
+'@
+            [void][TokenPriv]::Enable('SeTakeOwnershipPrivilege')
+            $sub = 'SOFTWARE\Microsoft\WindowsRuntime\ActivatableClassId\Windows.Gaming.GameBar.PresenceServer.Internal.PresenceWriter'
+            $admins = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-32-544')
+            $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($sub, 'ReadWriteSubTree', 'TakeOwnership')
+            $acl = $k.GetAccessControl('None'); $acl.SetOwner($admins); $k.SetAccessControl($acl); $k.Close()
+            $k = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($sub, 'ReadWriteSubTree', 'ChangePermissions')
+            $acl = $k.GetAccessControl()
+            $acl.AddAccessRule((New-Object System.Security.AccessControl.RegistryAccessRule($admins, 'FullControl', 'ContainerInherit', 'None', 'Allow')))
+            $k.SetAccessControl($acl); $k.Close()
+            Set-ItemProperty -Path "HKLM:\$sub" -Name 'ActivationType' -Value 0 -Type DWord
+        } catch { "GameBar Presence Writer: $_" | Write-Warning }
+
 
         Write-Host "Desativando Widgets (Win11)" -ForegroundColor Cyan
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarDa" -Value 0 -Type DWord -ErrorAction SilentlyContinue

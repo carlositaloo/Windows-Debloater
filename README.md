@@ -141,6 +141,7 @@ Botão "Ativar modo de Desempenho":
 - **Edge não abre sozinho**: Remove o Edge da inicialização e desativa a "Aceleração de inicialização".
 - **Desativar Precisão do Mouse**: Remove a aceleração do mouse (mira mais precisa em jogos).
 - **Desativar Gravação do Game Bar**: Desliga a gravação em segundo plano dos jogos.
+- **Desativar GameBar Presence Writer**: Impede o Game Bar de rodar escondido quando um jogo abre (ajuda contra engasgos).
 - **Desativar Sugestões e Anúncios**: Remove sugestões de apps e anúncios na tela de bloqueio.
 - **Modo de Desempenho Máximo de Energia**: Adiciona 'Desempenho Máximo' no modo de energia, mas **não ativa**. Para ativar, vá em Opções de Energia.
 - **Desativar Busca na Web**: Desativa a busca na Web (Bing) no menu iniciar. Funciona no Windows 10 e 11.
@@ -232,7 +233,7 @@ Ele foi feito no gerador [schneegans.de/windows/unattend-generator](https://schn
 | Apps | Mesma lista branca do botão "Desinstalar APPS" (Segurança do Windows, Media Player, codecs, idioma pt-BR e bibliotecas que o Terminal, o WinRAR e o `winget` usam ficam) |
 | OneDrive | Desinstalado e bloqueado |
 | Telemetria | DiagTrack, AllowTelemetry, ID de anúncio, localização, histórico de atividades e Copilot desligados |
-| Desempenho | Mesmo botão "Ativar modo de Desempenho": VBS e Integridade de Memória (HVCI) desligadas, Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
+| Desempenho | Mesmo botão "Ativar modo de Desempenho": VBS e Integridade de Memória (HVCI) desligadas, Busca em manual, Edge fora do boot, mouse, Game Bar e Presence Writer, hibernação |
 | Desempenho Máximo | Plano criado, mas **não ativado** |
 | WinRAR | Instalado pelo `winget` no primeiro login. Se falhar (sem internet), tenta de novo no próximo login |
 | Visual | Modo escuro, Explorador abre em "Este Computador", "Finalizar tarefa" no botão direito, caminhos longos |
