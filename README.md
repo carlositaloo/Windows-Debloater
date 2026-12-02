@@ -76,10 +76,15 @@ Essa opção permite remover todos os aplicativos pré-instalados que vêm com o
 - MicrosoftCorporationII.QuickAssist (Assistência rápida para suporte remoto)
 - WinRAR.ShellExtension (Extensão do WinRAR para gerenciar arquivos compactados)
 - Microsoft.WindowsTerminal (Terminal moderno e avançado do Windows)
+- Microsoft.SecHealthUI (App Segurança do Windows)
+- Microsoft.ZuneMusic (Media Player, para abrir músicas e vídeos)
+- Microsoft.StorePurchaseApp (Compras na Microsoft Store)
+- Codecs de imagem e vídeo (HEIF, HEVC, WebP, VP9, AV1, RAW, MPEG-2 e Web Media)
+- Idioma pt-BR (Microsoft.LanguageExperiencePack) e bibliotecas que outros apps usam (VCLibs, UI.Xaml, .NET Native, WindowsAppRuntime)
 
 Aqui está a versão simplificada e otimizada apenas para desinstalar os aplicativos não desejados via powershell:
 ```
-[regex]$WhitelistedApps='Microsoft.WindowsStore|Microsoft.Windows.Photos|Microsoft.WindowsCalculator|Microsoft.ScreenSketch|Microsoft.DesktopAppInstaller|Microsoft.WindowsCamera|NVIDIACorp.NVIDIAControlPanel|Microsoft.Paint|Microsoft.MicrosoftEdge.Stable|Microsoft.WindowsNotepad|Microsoft.XboxIdentityProvider|MicrosoftCorporationII.QuickAssist|WinRAR.ShellExtension|Microsoft.WindowsTerminal'; Get-AppxPackage -AllUsers | Where-Object {$_.Name -NotMatch $WhitelistedApps -and $_.NonRemovable -ne $true} | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -ErrorAction SilentlyContinue }; Get-AppxProvisionedPackage -Online | Where-Object {$_.PackageName -NotMatch $WhitelistedApps} | ForEach-Object { Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -ErrorAction SilentlyContinue }
+[regex]$WhitelistedApps='Microsoft.WindowsStore|Microsoft.Windows.Photos|Microsoft.WindowsCalculator|Microsoft.ScreenSketch|Microsoft.DesktopAppInstaller|Microsoft.WindowsCamera|NVIDIACorp.NVIDIAControlPanel|Microsoft.Paint|Microsoft.MicrosoftEdge.Stable|Microsoft.WindowsNotepad|Microsoft.XboxIdentityProvider|MicrosoftCorporationII.QuickAssist|WinRAR.ShellExtension|Microsoft.WindowsTerminal|Microsoft.SecHealthUI|Microsoft.LanguageExperiencePack|Microsoft.VCLibs|Microsoft.UI.Xaml|Microsoft.NET.Native|Microsoft.WindowsAppRuntime|Microsoft.ZuneMusic|Microsoft.StorePurchaseApp|Microsoft.HEIFImageExtension|Microsoft.HEVCVideoExtension|Microsoft.WebpImageExtension|Microsoft.VP9VideoExtensions|Microsoft.AV1VideoExtension|Microsoft.RawImageExtension|Microsoft.WebMediaExtensions|Microsoft.MPEG2VideoExtension'; Get-AppxPackage -AllUsers | Where-Object {$_.Name -NotMatch $WhitelistedApps -and $_.NonRemovable -ne $true -and -not $_.IsFramework} | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction SilentlyContinue }; Get-AppxProvisionedPackage -Online | Where-Object {$_.PackageName -NotMatch $WhitelistedApps} | ForEach-Object { Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -ErrorAction SilentlyContinue }
 ```
 
 
@@ -124,18 +129,15 @@ Além disso, o script também marca o que limpar e inicia a ferramenta de limpez
 ### Ativar modo de Desempenho
 Botão "Ativar modo de Desempenho":
 
-- **Desativar Compressão de Memória**: A memória RAM não é comprimida.
 - **Desativar Hibernação**: Libera espaço em disco (arquivo hiberfil.sys).
 - **Instalar WinRAR**: Garante o software para compactação/descompactação de arquivos.
 - **Ativar Sensor de Armazenamento**: Gerencia automaticamente o espaço em disco.
 - **Histórico de Área de Transferência**: Acesso a itens copiados anteriormente. (_Win+V_)
 - **Personalização da Barra de Tarefas**: Oculta a barra de pesquisa, a Visão de Tarefas, Widgets e Chat. Ativa "Finalizar tarefa" no botão direito.
-- **Desativar Prefetch e SysMain**: Otimizado para SSD.
 - **Busca do Windows em Manual**: O serviço de indexação só roda quando você pesquisa.
 - **Edge não abre sozinho**: Remove o Edge da inicialização e desativa a "Aceleração de inicialização".
 - **Desativar Precisão do Mouse**: Remove a aceleração do mouse (mira mais precisa em jogos).
 - **Desativar Gravação do Game Bar**: Desliga a gravação em segundo plano dos jogos.
-- **DNS Rápido**: Troca o DNS das placas de rede conectadas para Cloudflare (1.1.1.1) + Google (8.8.8.8).
 - **Desativar Sugestões e Anúncios**: Remove sugestões de apps e anúncios na tela de bloqueio.
 - **Modo de Desempenho Máximo de Energia**: Adiciona 'Desempenho Máximo' no modo de energia, mas **não ativa**. Para ativar, vá em Opções de Energia.
 - **Desativar Busca na Web**: Desativa a busca na Web (Bing) no menu iniciar. Funciona no Windows 10 e 11.
@@ -216,10 +218,10 @@ Ele foi feito no gerador [schneegans.de/windows/unattend-generator](https://schn
 |---|---|
 | Instalação | Windows 11 Pro em pt-BR, teclado ABNT2, pula a checagem de TPM/Secure Boot e a exigência de internet |
 | Conta | Conta local, sem conta Microsoft, senha sem expirar |
-| Apps | Mesma lista branca do botão "Desinstalar APPS" (mais Segurança do Windows, idioma pt-BR e bibliotecas que o Terminal, o WinRAR e o `winget` usam) |
+| Apps | Mesma lista branca do botão "Desinstalar APPS" (Segurança do Windows, Media Player, codecs, idioma pt-BR e bibliotecas que o Terminal, o WinRAR e o `winget` usam ficam) |
 | OneDrive | Desinstalado e bloqueado |
 | Telemetria | DiagTrack, AllowTelemetry, ID de anúncio, localização, histórico de atividades e Copilot desligados |
-| Desempenho | Mesmo botão "Ativar modo de Desempenho": SysMain, Prefetch, Busca em manual, Edge fora do boot, mouse, Game Bar, DNS Cloudflare + Google, hibernação |
+| Desempenho | Mesmo botão "Ativar modo de Desempenho": Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
 | Desempenho Máximo | Plano criado, mas **não ativado** |
 | WinRAR | Instalado pelo `winget` no primeiro login. Se falhar (sem internet), tenta de novo no próximo login |
 | Visual | Modo escuro, Explorador abre em "Este Computador", "Finalizar tarefa" no botão direito, caminhos longos |

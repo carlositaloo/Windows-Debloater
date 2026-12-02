@@ -283,10 +283,6 @@ $Button3.Add_Click( {
 $Button4.Add_Click( {
     Write-Host "`n`n=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#"
     Write-Host "`n                        Ativar modo de Desempenho`n`n"
-        # Desativar a compressão de memória:
-        Write-Host "Descomprimindo memoria!" -ForegroundColor Cyan
-        Disable-MMAgent -mc
-
         # Desativa a hibernação do sistema:
         Write-Host "Desativando Hibernação" -ForegroundColor Cyan
         powercfg.exe /hibernate off
@@ -309,12 +305,6 @@ $Button4.Add_Click( {
 
         Write-Host "Ocultar a Visão de Tarefas" -ForegroundColor Cyan
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "ShowTaskViewButton" -Value 0
-
-        Write-Host "Desativar Prefetch e Superfetch/SysMain (Otimizando para SSD)" -ForegroundColor Cyan
-        Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters" -Name "EnablePrefetcher" -Value 0 -Type DWord
-        Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Memory Management\PrefetchParameters" -Name "EnableSuperfetch" -Value 0 -Type DWord
-        Stop-Service "SysMain" -ErrorAction SilentlyContinue
-        Set-Service "SysMain" -StartupType Disabled -ErrorAction SilentlyContinue
 
         Write-Host "Colocando a Busca do Windows em manual" -ForegroundColor Cyan
         Stop-Service "WSearch" -Force -ErrorAction SilentlyContinue
@@ -340,12 +330,6 @@ $Button4.Add_Click( {
         if (!(Test-Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR")) { New-Item -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" -Force | Out-Null }
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\GameDVR" -Name AppCaptureEnabled -Value 0 -Type DWord
 
-        Write-Host "Trocando o DNS para Cloudflare (1.1.1.1) + Google (8.8.8.8)" -ForegroundColor Cyan
-        # Só nas placas de rede físicas que estão conectadas
-        Get-NetAdapter -Physical | Where-Object { $_.Status -eq "Up" } | ForEach-Object {
-            Set-DnsClientServerAddress -InterfaceIndex $_.ifIndex -ServerAddresses ("1.1.1.1", "8.8.8.8")
-        }
-        Clear-DnsClientCache
 
         Write-Host "Desativando Widgets (Win11)" -ForegroundColor Cyan
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "TaskbarDa" -Value 0 -Type DWord -ErrorAction SilentlyContinue
