@@ -136,6 +136,7 @@ Botão "Ativar modo de Desempenho":
 - **Histórico de Área de Transferência**: Acesso a itens copiados anteriormente. (_Win+V_)
 - **Personalização da Barra de Tarefas**: Oculta a barra de pesquisa, a Visão de Tarefas, Widgets e Chat. Ativa "Finalizar tarefa" no botão direito.
 - **Desativar VBS e Integridade de Memória (HVCI)**: Desliga o hypervisor e a segurança baseada em virtualização. Dá de 5% a 10% a mais de FPS em jogos. Vale depois de reiniciar. **Valorant e FACEIT podem exigir VBS**: se pedirem, use o botão "Religar VBS".
+- **Menus mais rápidos**: Submenus e prévias da barra de tarefas abrem na hora (espera de 400 ms cai para 50 ms).
 - **Busca do Windows em Manual**: O serviço de indexação só roda quando você pesquisa.
 - **Edge não abre sozinho**: Remove o Edge da inicialização e desativa a "Aceleração de inicialização".
 - **Desativar Precisão do Mouse**: Remove a aceleração do mouse (mira mais precisa em jogos).
