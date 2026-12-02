@@ -306,6 +306,11 @@ $Button4.Add_Click( {
         Write-Host "Ocultar a Visão de Tarefas" -ForegroundColor Cyan
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "ShowTaskViewButton" -Value 0
 
+        Write-Host "Desativando a Integridade de Memória (HVCI) - vale depois de reiniciar" -ForegroundColor Cyan
+        $HvciKey = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity"
+        if (!(Test-Path $HvciKey)) { New-Item -Path $HvciKey -Force | Out-Null }
+        Set-ItemProperty -Path $HvciKey -Name "Enabled" -Value 0 -Type DWord
+
         Write-Host "Colocando a Busca do Windows em manual" -ForegroundColor Cyan
         Stop-Service "WSearch" -Force -ErrorAction SilentlyContinue
         Set-Service "WSearch" -StartupType Manual -ErrorAction SilentlyContinue

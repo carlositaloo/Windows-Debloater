@@ -134,6 +134,7 @@ Botão "Ativar modo de Desempenho":
 - **Ativar Sensor de Armazenamento**: Gerencia automaticamente o espaço em disco.
 - **Histórico de Área de Transferência**: Acesso a itens copiados anteriormente. (_Win+V_)
 - **Personalização da Barra de Tarefas**: Oculta a barra de pesquisa, a Visão de Tarefas, Widgets e Chat. Ativa "Finalizar tarefa" no botão direito.
+- **Desativar Integridade de Memória (HVCI)**: Mais FPS em jogos, principalmente em CPUs mais antigas. Vale depois de reiniciar. Para religar: Segurança do Windows → Segurança do dispositivo → Isolamento de núcleo.
 - **Busca do Windows em Manual**: O serviço de indexação só roda quando você pesquisa.
 - **Edge não abre sozinho**: Remove o Edge da inicialização e desativa a "Aceleração de inicialização".
 - **Desativar Precisão do Mouse**: Remove a aceleração do mouse (mira mais precisa em jogos).
@@ -221,7 +222,7 @@ Ele foi feito no gerador [schneegans.de/windows/unattend-generator](https://schn
 | Apps | Mesma lista branca do botão "Desinstalar APPS" (Segurança do Windows, Media Player, codecs, idioma pt-BR e bibliotecas que o Terminal, o WinRAR e o `winget` usam ficam) |
 | OneDrive | Desinstalado e bloqueado |
 | Telemetria | DiagTrack, AllowTelemetry, ID de anúncio, localização, histórico de atividades e Copilot desligados |
-| Desempenho | Mesmo botão "Ativar modo de Desempenho": Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
+| Desempenho | Mesmo botão "Ativar modo de Desempenho": Integridade de Memória (HVCI) desligada, Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
 | Desempenho Máximo | Plano criado, mas **não ativado** |
 | WinRAR | Instalado pelo `winget` no primeiro login. Se falhar (sem internet), tenta de novo no próximo login |
 | Visual | Modo escuro, Explorador abre em "Este Computador", "Finalizar tarefa" no botão direito, caminhos longos |
