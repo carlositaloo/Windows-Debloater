@@ -45,7 +45,7 @@ Add-Type -AssemblyName System.Windows.Forms
 [System.Windows.Forms.Application]::EnableVisualStyles()
 
 $Form                            = New-Object system.Windows.Forms.Form
-$Form.ClientSize                 = New-Object System.Drawing.Point(400,480)
+$Form.ClientSize                 = New-Object System.Drawing.Point(400,557)
 $Form.text                       = "Limpeza do windows após Formatação"
 $Form.TopMost                    = $false
 $Form.BackColor                  = [System.Drawing.ColorTranslator]::FromHtml("#10212f")
@@ -95,11 +95,20 @@ $Button5.Font                    = New-Object System.Drawing.Font('Microsoft San
 $Button5.ForeColor               = [System.Drawing.ColorTranslator]::FromHtml("#ffffff")
 $Button5.BackColor               = [System.Drawing.ColorTranslator]::FromHtml("#133c5e")
 
+$Button7                         = New-Object system.Windows.Forms.Button
+$Button7.text                    = "Religar VBS (Valorant/FACEIT)"
+$Button7.width                   = 326
+$Button7.height                  = 63
+$Button7.location                = New-Object System.Drawing.Point(35,438)
+$Button7.Font                    = New-Object System.Drawing.Font('Microsoft Sans Serif',13,[System.Drawing.FontStyle]([System.Drawing.FontStyle]::Bold))
+$Button7.ForeColor               = [System.Drawing.ColorTranslator]::FromHtml("#ffffff")
+$Button7.BackColor               = [System.Drawing.ColorTranslator]::FromHtml("#133c5e")
+
 $Button6                         = New-Object system.Windows.Forms.Button
 $Button6.text                    = "Sair"
 $Button6.width                   = 60
 $Button6.height                  = 30
-$Button6.location                = New-Object System.Drawing.Point(326,436)
+$Button6.location                = New-Object System.Drawing.Point(326,513)
 $Button6.Font                    = New-Object System.Drawing.Font('Microsoft Sans Serif',10,[System.Drawing.FontStyle]([System.Drawing.FontStyle]::Bold))
 $Button6.ForeColor               = [System.Drawing.ColorTranslator]::FromHtml("#ffffff")
 $Button6.BackColor               = [System.Drawing.ColorTranslator]::FromHtml("#133c5e")
@@ -118,12 +127,12 @@ $Label2.text                     = "By: iNooTh                                  
 $Label2.AutoSize                 = $true
 $Label2.width                    = 25
 $Label2.height                   = 10
-$Label2.location                 = New-Object System.Drawing.Point(17,448)
+$Label2.location                 = New-Object System.Drawing.Point(17,525)
 $Label2.Font                     = New-Object System.Drawing.Font('Microsoft Sans Serif',10)
 $Label2.ForeColor                = [System.Drawing.ColorTranslator]::FromHtml("#ffffff")
 
 
-$Form.controls.AddRange(@($Button1,$Button2,$Button3,$Button4,$Button5,$Button6,$Label1,$Label2))
+$Form.controls.AddRange(@($Button1,$Button2,$Button3,$Button4,$Button5,$Button7,$Button6,$Label1,$Label2))
 
 
 #region Logic 
@@ -306,10 +315,18 @@ $Button4.Add_Click( {
         Write-Host "Ocultar a Visão de Tarefas" -ForegroundColor Cyan
         Set-ItemProperty -Path "HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced" -Name "ShowTaskViewButton" -Value 0
 
-        Write-Host "Desativando a Integridade de Memória (HVCI) - vale depois de reiniciar" -ForegroundColor Cyan
-        $HvciKey = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity"
-        if (!(Test-Path $HvciKey)) { New-Item -Path $HvciKey -Force | Out-Null }
-        Set-ItemProperty -Path $HvciKey -Name "Enabled" -Value 0 -Type DWord
+        Write-Host "Desativando VBS e Integridade de Memória (HVCI) - vale depois de reiniciar" -ForegroundColor Cyan
+        Write-Host "Valorant e FACEIT podem exigir VBS: se precisar, use o botão 'Religar VBS'" -ForegroundColor Yellow
+        bcdedit.exe /set hypervisorlaunchtype off | Out-Null
+        $DG = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard"
+        if (!(Test-Path $DG)) { New-Item -Path $DG -Force | Out-Null }
+        Set-ItemProperty -Path $DG -Name "EnableVirtualizationBasedSecurity" -Value 0 -Type DWord
+        Set-ItemProperty -Path $DG -Name "RequirePlatformSecurityFeatures" -Value 0 -Type DWord
+        foreach ($s in "HypervisorEnforcedCodeIntegrity", "KernelShadowStacks", "CredentialGuard", "WindowsHello") {
+            if (!(Test-Path "$DG\Scenarios\$s")) { New-Item -Path "$DG\Scenarios\$s" -Force | Out-Null }
+            Set-ItemProperty -Path "$DG\Scenarios\$s" -Name "Enabled" -Value 0 -Type DWord
+        }
+        Set-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "LsaCfgFlags" -Value 0 -Type DWord
 
         Write-Host "Colocando a Busca do Windows em manual" -ForegroundColor Cyan
         Stop-Service "WSearch" -Force -ErrorAction SilentlyContinue
@@ -501,6 +518,29 @@ $Button5.Add_Click( {
 
         Write-Host "A telemetria foi desativada!" -ForegroundColor Yellow
 
+        Write-Host "`n`n=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#`n`n"
+    }
+)
+
+#############################
+
+$Button7.Add_Click( {
+    Write-Host "`n`n=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#"
+    Write-Host "`n                        Religar VBS (Valorant/FACEIT)`n`n"
+        Write-Host "Religando o hypervisor" -ForegroundColor Cyan
+        bcdedit.exe /set hypervisorlaunchtype auto | Out-Null
+
+        Write-Host "Voltando VBS e Integridade de Memória (HVCI) ao padrão" -ForegroundColor Cyan
+        $DG = "HKLM:\SYSTEM\CurrentControlSet\Control\DeviceGuard"
+        Remove-ItemProperty -Path $DG -Name "EnableVirtualizationBasedSecurity", "RequirePlatformSecurityFeatures" -ErrorAction SilentlyContinue
+        foreach ($s in "KernelShadowStacks", "CredentialGuard", "WindowsHello") {
+            Remove-ItemProperty -Path "$DG\Scenarios\$s" -Name "Enabled" -ErrorAction SilentlyContinue
+        }
+        Remove-ItemProperty -Path "HKLM:\SYSTEM\CurrentControlSet\Control\Lsa" -Name "LsaCfgFlags" -ErrorAction SilentlyContinue
+        if (!(Test-Path "$DG\Scenarios\HypervisorEnforcedCodeIntegrity")) { New-Item -Path "$DG\Scenarios\HypervisorEnforcedCodeIntegrity" -Force | Out-Null }
+        Set-ItemProperty -Path "$DG\Scenarios\HypervisorEnforcedCodeIntegrity" -Name "Enabled" -Value 1 -Type DWord
+
+        Write-Host "VBS religado! Reinicie o PC para valer." -ForegroundColor Yellow
         Write-Host "`n`n=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#=#`n`n"
     }
 )

@@ -26,6 +26,7 @@
   * [Limpar pastas Temporárias](#limpar-pastas-temporárias)
   * [Ativar modo de Desempenho](#ativar-modo-de-desempenho)
   * [Desativar Telemetry](#desativar-telemetry)
+  * [Religar VBS (Valorant/FACEIT)](#religar-vbs-valorantfaceit)
 * [Instalação](#instalação)
 * [Instalar o Windows já otimizado (autounattend.xml)](#instalar-o-windows-já-otimizado-autounattendxml)
 * [Licença](#licença)
@@ -134,7 +135,7 @@ Botão "Ativar modo de Desempenho":
 - **Ativar Sensor de Armazenamento**: Gerencia automaticamente o espaço em disco.
 - **Histórico de Área de Transferência**: Acesso a itens copiados anteriormente. (_Win+V_)
 - **Personalização da Barra de Tarefas**: Oculta a barra de pesquisa, a Visão de Tarefas, Widgets e Chat. Ativa "Finalizar tarefa" no botão direito.
-- **Desativar Integridade de Memória (HVCI)**: Mais FPS em jogos, principalmente em CPUs mais antigas. Vale depois de reiniciar. Para religar: Segurança do Windows → Segurança do dispositivo → Isolamento de núcleo.
+- **Desativar VBS e Integridade de Memória (HVCI)**: Desliga o hypervisor e a segurança baseada em virtualização. Dá de 5% a 10% a mais de FPS em jogos. Vale depois de reiniciar. **Valorant e FACEIT podem exigir VBS**: se pedirem, use o botão "Religar VBS".
 - **Busca do Windows em Manual**: O serviço de indexação só roda quando você pesquisa.
 - **Edge não abre sozinho**: Remove o Edge da inicialização e desativa a "Aceleração de inicialização".
 - **Desativar Precisão do Mouse**: Remove a aceleração do mouse (mira mais precisa em jogos).
@@ -159,6 +160,14 @@ Botão "Desativar Telemetry":
 - Desativa o serviço WAP Push.
 - Desativa o Histórico de atividades (lista do que você abre no PC).
 - Desativa o Copilot.
+
+##
+### Religar VBS (Valorant/FACEIT)
+Botão "Religar VBS (Valorant/FACEIT)":
+
+- Volta o hypervisor, a VBS e a Integridade de Memória (HVCI) ao padrão do Windows.
+- Use se o Valorant (erro `VAN: RESTRICTION`) ou o FACEIT pedirem VBS ou Integridade de Memória.
+- Reinicie o PC depois.
 
 ---
 ### Instalação
@@ -222,13 +231,15 @@ Ele foi feito no gerador [schneegans.de/windows/unattend-generator](https://schn
 | Apps | Mesma lista branca do botão "Desinstalar APPS" (Segurança do Windows, Media Player, codecs, idioma pt-BR e bibliotecas que o Terminal, o WinRAR e o `winget` usam ficam) |
 | OneDrive | Desinstalado e bloqueado |
 | Telemetria | DiagTrack, AllowTelemetry, ID de anúncio, localização, histórico de atividades e Copilot desligados |
-| Desempenho | Mesmo botão "Ativar modo de Desempenho": Integridade de Memória (HVCI) desligada, Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
+| Desempenho | Mesmo botão "Ativar modo de Desempenho": VBS e Integridade de Memória (HVCI) desligadas, Busca em manual, Edge fora do boot, mouse, Game Bar, hibernação |
 | Desempenho Máximo | Plano criado, mas **não ativado** |
 | WinRAR | Instalado pelo `winget` no primeiro login. Se falhar (sem internet), tenta de novo no próximo login |
 | Visual | Modo escuro, Explorador abre em "Este Computador", "Finalizar tarefa" no botão direito, caminhos longos |
 | Outros | Área de Trabalho Remota ligada, sem restauração do sistema, sem criptografia automática do disco, Inicialização Rápida desligada, pasta `Windows.old` apagada |
 
 A chave de produto dentro do arquivo é a chave **genérica** do Windows Pro, só para instalar. A ativação vem da licença digital do seu PC.
+
+> ⚠️ A VBS vem desligada (mais FPS). Se você joga **Valorant** ou **FACEIT**, rode o WindowsDebloater e clique em "Religar VBS (Valorant/FACEIT)". CoD e CS2 sem FACEIT funcionam normalmente.
 
 > ⚠️ A Área de Trabalho Remota fica ligada. Se você não usa, desligue em Configurações → Sistema → Área de Trabalho Remota.
 
